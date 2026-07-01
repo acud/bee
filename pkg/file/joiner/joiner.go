@@ -8,7 +8,9 @@ package joiner
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"runtime/debug"
 	"sync"
 	"sync/atomic"
 
@@ -138,6 +140,9 @@ func New(ctx context.Context, g storage.Getter, putter storage.Putter, address s
 	if err != nil {
 		return nil, 0, err
 	}
+	// f, _ := os.Create(fmt.Sprintf("/tmp/chunkz/%s", address.String()))
+	// f.Write(rootChunk.Data())
+	// f.Close()
 
 	return NewJoiner(ctx, g, putter, address, rootChunk)
 }
@@ -204,6 +209,8 @@ func (j *joiner) Read(b []byte) (n int, err error) {
 }
 
 func (j *joiner) ReadAt(buffer []byte, off int64) (read int, err error) {
+	fmt.Println("readAt", off)
+	debug.PrintStack()
 	// since offset is int64 and swarm spans are uint64 it means we cannot seek beyond int64 max value
 	if off >= j.span {
 		return 0, io.EOF
@@ -284,6 +291,9 @@ func (j *joiner) readAtOffset(
 				if err != nil {
 					return err
 				}
+				// f, _ := os.Create(fmt.Sprintf("/tmp/chunkz/%s", addr.String()))
+				// f.Write(ch.Data())
+				// f.Close()
 
 				chunkData := ch.Data()[8:]
 				subtrieLevel, subtrieSpan := j.chunkToSpan(ch.Data())
@@ -424,6 +434,10 @@ func (j *joiner) processChunkAddresses(ctx context.Context, fn swarm.AddressIter
 		if err != nil {
 			return err
 		}
+
+		// f, _ := os.Create(fmt.Sprintf("/tmp/chunkz/%s", addr.String()))
+		// f.Write(ch.Data())
+		// f.Close()
 
 		chunkData := ch.Data()[8:]
 		subtrieLevel, subtrieSpan := j.chunkToSpan(ch.Data())
