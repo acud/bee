@@ -1498,6 +1498,33 @@ func TestJoinerCrashTest(t *testing.T) {
 			//t.Fatalf("chunk %d expected read %d bytes; got %d", i, swarm.ChunkSize, c)
 			//}
 		}
+
+		for _, ch := range []cc{
+			{a: c1addr, d: c1},
+			{a: c2addr, d: c2},
+			{a: c3addr, d: c3},
+			{a: c4addr, d: c4},
+			{a: c5addr, d: c5},
+			{a: c6addr, d: c6},
+		} {
+			ca := swarm.MustParseHexAddress(ch.a)
+			fmt.Println(ch.a)
+			j, _, err := joiner.New(ctx, store, store, ca, redundancy.DefaultDownloadLevel)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b := make([]byte, swarm.ChunkSize)
+			for range swarm.Branches {
+				_, _ = j.Read(b)
+				//if err != nil {
+				//t.Fatal(err)
+				//}
+				//if c != swarm.ChunkSize {
+				//t.Fatalf("chunk %d expected read %d bytes; got %d", i, swarm.ChunkSize, c)
+				//}
+			}
+
+		}
 		//c, err := j.Read(b)
 		//if err != nil {
 		//t.Fatal(err)

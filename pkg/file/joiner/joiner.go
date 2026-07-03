@@ -8,9 +8,7 @@ package joiner
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
-	"runtime/debug"
 	"sync"
 	"sync/atomic"
 
@@ -209,8 +207,8 @@ func (j *joiner) Read(b []byte) (n int, err error) {
 }
 
 func (j *joiner) ReadAt(buffer []byte, off int64) (read int, err error) {
-	fmt.Println("readAt", off)
-	debug.PrintStack()
+	// fmt.Println("readAt", off)
+	// debug.PrintStack()
 	// since offset is int64 and swarm spans are uint64 it means we cannot seek beyond int64 max value
 	if off >= j.span {
 		return 0, io.EOF
